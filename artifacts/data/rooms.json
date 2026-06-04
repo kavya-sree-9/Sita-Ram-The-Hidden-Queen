@@ -75,5 +75,27 @@
     "hostId": "2e41aeb7-7d35-49f4-bfe7-86e797e9711e",
     "matchId": null,
     "createdAt": "2026-06-04T08:27:39.794Z"
+  },
+  {
+    "id": "5181552b-a6a9-452b-8bf3-1bba478275a1",
+    "roomCode": "UUM92E",
+    "roomName": "LANKA",
+    "maxPlayers": 6,
+    "passwordHash": "Password@123",
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T09:06:46.497Z"
+  },
+  {
+    "id": "2591568b-28b3-440c-9e8a-e267de1dc1d0",
+    "roomCode": "DS9UYZ",
+    "roomName": "hunt",
+    "maxPlayers": 6,
+    "passwordHash": null,
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T09:16:06.630Z"
   }
 ]
