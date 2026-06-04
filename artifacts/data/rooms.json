@@ -9,5 +9,60 @@
     "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
     "matchId": null,
     "createdAt": "2026-06-04T06:45:49.193Z"
+  },
+  {
+    "id": "ac86b71d-2afb-4cda-a875-ffad3aa5ba56",
+    "roomCode": "BAX7UB",
+    "roomName": "LANKA",
+    "maxPlayers": 50,
+    "passwordHash": "Password@123",
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T07:07:04.682Z"
+  },
+  {
+    "id": "7d6f0eaf-cb41-4a74-b1cd-e41d852f30c9",
+    "roomCode": "NC8HM3",
+    "roomName": "LANKA",
+    "maxPlayers": 50,
+    "passwordHash": "Password@123",
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T07:09:29.307Z"
+  },
+  {
+    "id": "d3f3da28-1773-4530-b0fc-ac4659336bca",
+    "roomCode": "UUTQ2C",
+    "roomName": "VYSHU",
+    "maxPlayers": 50,
+    "passwordHash": "VUSHU@123",
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T07:11:21.624Z"
+  },
+  {
+    "id": "22244fd0-a740-4e34-adc0-60c5c1d04761",
+    "roomCode": "65PRNR",
+    "roomName": "LANKA",
+    "maxPlayers": 6,
+    "passwordHash": "Password@123",
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T07:12:13.983Z"
+  },
+  {
+    "id": "1355c2b0-a7ff-4523-98d8-8c6936ae60d8",
+    "roomCode": "5XC9VX",
+    "roomName": "esha",
+    "maxPlayers": 6,
+    "passwordHash": "Password@123",
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T07:16:39.503Z"
   }
 ]

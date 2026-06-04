@@ -4,5 +4,35 @@
     "roomId": "3a066922-7080-49c8-a012-df14a5901ded",
     "userId": "8dfed497-0355-4967-b041-c66967623fa2",
     "joinedAt": "2026-06-04T06:45:49.193Z"
+  },
+  {
+    "id": "c4a0c9ba-f834-4005-b07b-aeaa1fd0ccdf",
+    "roomId": "ac86b71d-2afb-4cda-a875-ffad3aa5ba56",
+    "userId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "joinedAt": "2026-06-04T07:07:04.682Z"
+  },
+  {
+    "id": "2a593d6d-c6ea-44c3-b477-3b3b997472d8",
+    "roomId": "7d6f0eaf-cb41-4a74-b1cd-e41d852f30c9",
+    "userId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "joinedAt": "2026-06-04T07:09:29.308Z"
+  },
+  {
+    "id": "1f5e2d55-c86f-4300-8d28-7e75e80d0f1d",
+    "roomId": "d3f3da28-1773-4530-b0fc-ac4659336bca",
+    "userId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "joinedAt": "2026-06-04T07:11:21.624Z"
+  },
+  {
+    "id": "92fdd3b6-6bea-4b34-ac60-0cd9d74f5026",
+    "roomId": "22244fd0-a740-4e34-adc0-60c5c1d04761",
+    "userId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "joinedAt": "2026-06-04T07:12:13.983Z"
+  },
+  {
+    "id": "ca36d251-55f6-4d77-ac4d-9bfd2871fe3d",
+    "roomId": "1355c2b0-a7ff-4523-98d8-8c6936ae60d8",
+    "userId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "joinedAt": "2026-06-04T07:16:39.503Z"
   }
 ]
