@@ -188,7 +188,7 @@ export default function Lobby() {
                   <p className="text-muted-foreground text-xs uppercase tracking-widest animate-pulse">Match Starting...</p>
                 </motion.div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div className="relative h-14 w-14 mx-auto">
                     <Loader2 className="h-14 w-14 text-primary/30 animate-spin absolute inset-0" />
                     <Loader2 className="h-10 w-10 text-primary/60 animate-spin absolute top-2 left-2" style={{ animationDirection: "reverse", animationDuration: "1.5s" }} />
@@ -197,6 +197,14 @@ export default function Lobby() {
                   <p className="text-muted-foreground text-xs">
                     Need <span className="text-gold font-bold">{room.maxPlayers - players.length}</span> more warriors
                   </p>
+                  {user?.id === room.hostId && players.length >= 1 && (
+                    <Button
+                      onClick={() => socket?.emit("forceStart", { roomCode: code, token })}
+                      className="w-full h-10 font-heading font-bold text-sm bg-gold/15 hover:bg-gold/30 text-gold border border-gold/30"
+                    >
+                      ⚔️ Force Start Game
+                    </Button>
+                  )}
                 </div>
               )}
             </Card>

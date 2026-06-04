@@ -204,6 +204,22 @@ export function setupSockets(httpServer: HttpServer): SocketServer {
       }
     });
 
+    socket.on("forceStart", async (data: { roomCode: string; token: string }) => {
+      try {
+        const payload = verifyToken(data.token);
+        if (!payload) return;
+        const room = findOne<StoredRoom>("rooms", (r) => r.roomCode === data.roomCode);
+        if (!room || room.hostId !== payload.userId || room.status !== "waiting") return;
+        const players = findAll<StoredRoomPlayer>("room_players", (rp) => rp.roomId === room.id);
+        const users = readStore<StoredUser>("users");
+        if (players.length >= 1) {
+          await startMatch(io, room, players, users);
+        }
+      } catch (err) {
+        logger.error({ err }, "forceStart socket error");
+      }
+    });
+
     socket.on("joinUserRoom", (data: { token: string }) => {
       try {
         const payload = verifyToken(data.token);
@@ -297,6 +313,9 @@ async function startMatch(io: SocketServer, room: StoredRoom, players: StoredRoo
     if (!currentMatch || currentMatch.status !== "active") {
       clearInterval(timer);
       matchTimers.delete(matchId);
+      if (currentMatch?.status === "finished" && currentMatch.winner) {
+        io.to(`room:${room.roomCode}`).emit("matchEnd", { winner: currentMatch.winner, reason: "game_over" });
+      }
       return;
     }
     const elapsed = Math.floor((Date.now() - new Date(currentMatch.startedAt).getTime()) / 1000);

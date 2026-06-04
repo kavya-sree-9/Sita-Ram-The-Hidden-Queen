@@ -7,5 +7,41 @@
     "avatar": null,
     "googleId": null,
     "createdAt": "2026-06-04T06:45:15.189Z"
+  },
+  {
+    "id": "c2a20cf1-8ed0-491e-871f-8a4a9ff7590b",
+    "username": "Kavya",
+    "email": "kavya4718@gmail.com",
+    "passwordHash": "$2b$10$.OmzqeMkMIwjpHc4iMjLu.UJ2RAOZWY6omIpeeLZvciLw66SEf1Ii",
+    "avatar": null,
+    "googleId": null,
+    "createdAt": "2026-06-04T08:17:00.720Z"
+  },
+  {
+    "id": "29f8784b-132c-43eb-8eff-b9ea8b6608f3",
+    "username": "Vaishnavi",
+    "email": "merugumalavaishnavi@email.com",
+    "passwordHash": "$2b$10$a73Do1HZ8J9DCO70kyagc.NpQn44HPc848JiPcA3o/gtZAQi9ReBy",
+    "avatar": null,
+    "googleId": null,
+    "createdAt": "2026-06-04T08:20:47.822Z"
+  },
+  {
+    "id": "63048084-e330-430f-92a6-30dad2282765",
+    "username": "Ammulu",
+    "email": "ammulu007@gmail.com",
+    "passwordHash": "$2b$10$eB25n8c289Z0FbnEms864Oh5n/8sKKw/SnHKnmi1smJH46w904se6",
+    "avatar": null,
+    "googleId": null,
+    "createdAt": "2026-06-04T08:24:18.729Z"
+  },
+  {
+    "id": "2e41aeb7-7d35-49f4-bfe7-86e797e9711e",
+    "username": "sai",
+    "email": "saiofficial015@gmail.com",
+    "passwordHash": "$2b$10$uKt4rghIIZ9C5YWz3juiW.gN5CUuDelMRmpDGMk0epd3jyEVnrFvK",
+    "avatar": null,
+    "googleId": null,
+    "createdAt": "2026-06-04T08:26:57.783Z"
   }
 ]

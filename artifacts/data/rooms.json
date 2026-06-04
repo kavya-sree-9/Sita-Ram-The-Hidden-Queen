@@ -64,5 +64,16 @@
     "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
     "matchId": null,
     "createdAt": "2026-06-04T07:16:39.503Z"
+  },
+  {
+    "id": "eafb1550-ac14-4762-b041-c98e1b93361e",
+    "roomCode": "GWXN6H",
+    "roomName": "sai",
+    "maxPlayers": 6,
+    "passwordHash": null,
+    "status": "waiting",
+    "hostId": "2e41aeb7-7d35-49f4-bfe7-86e797e9711e",
+    "matchId": null,
+    "createdAt": "2026-06-04T08:27:39.794Z"
   }
 ]

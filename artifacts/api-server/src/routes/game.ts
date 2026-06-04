@@ -28,6 +28,12 @@ interface StoredPlayerRole {
   usesLeft: number;
 }
 
+interface StoredRoom {
+  id: string;
+  roomCode: string;
+  roomName: string;
+}
+
 interface StoredClue {
   id: string;
   matchId: string;
@@ -75,17 +81,37 @@ router.get("/:matchId", authenticate, (req: AuthRequest, res) => {
     res.status(404).json({ error: "Match not found" });
     return;
   }
+  const room = findOne<StoredRoom>("rooms", (r) => r.id === match.roomId);
   const startTime = new Date(match.startedAt).getTime();
   const elapsed = Math.floor((Date.now() - startTime) / 1000);
   const timeLeft = Math.max(0, match.timeLimit - elapsed);
   res.json({
     id: match.id,
     roomId: match.roomId,
+    roomCode: room?.roomCode || null,
     status: match.status,
     timeLeft,
     winner: match.winner,
     guessesLeft: match.guessesLeft,
   });
+});
+
+router.get("/:matchId/players", authenticate, (req: AuthRequest, res) => {
+  const matchId = req.params["matchId"]!;
+  const playerRoles = findAll<StoredPlayerRole>("player_roles", (pr) => pr.matchId === matchId);
+  const users = readStore<StoredUser>("users");
+  const result = playerRoles
+    .map((pr) => {
+      const user = users.find((u) => u.id === pr.userId);
+      return {
+        userId: pr.userId,
+        username: user?.username || "Unknown",
+        avatar: (user as any)?.avatar || null,
+        playerNumber: pr.playerNumber,
+      };
+    })
+    .sort((a, b) => a.playerNumber - b.playerNumber);
+  res.json(result);
 });
 
 router.get("/:matchId/clues", authenticate, (req: AuthRequest, res) => {
