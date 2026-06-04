@@ -1,0 +1,210 @@
+For **Ramayana: Quest for Sita**, the color theme should reflect **Ayodhya (Rama)** vs **Lanka (Ravana)** while still looking modern and professional.
+
+## 🎨 Main Theme
+
+### Primary Color (Royal Blue)
+
+Used for:
+
+* Header
+* Buttons
+* Navigation
+* Team Rama UI
+
+```css
+#1E3A8A
+```
+
+---
+
+### Secondary Color (Golden)
+
+Used for:
+
+* Logo
+* Highlights
+* Important actions
+
+```css
+#FBBF24
+```
+
+---
+
+### Background Color
+
+```css
+#F8FAFC
+```
+
+Light, clean, modern.
+
+---
+
+### Card Color
+
+```css
+#FFFFFF
+```
+
+---
+
+### Text Color
+
+```css
+#1F2937
+```
+
+---
+
+## 🏹 Team Rama Theme
+
+### Background
+
+```css
+#DBEAFE
+```
+
+### Border
+
+```css
+#2563EB
+```
+
+### Button
+
+```css
+#1D4ED8
+```
+
+### Text
+
+```css
+#1E3A8A
+```
+
+Represents:
+
+* Dharma
+* Trust
+* Leadership
+
+---
+
+## 🏰 Team Lanka Theme
+
+### Background
+
+```css
+#FEE2E2
+```
+
+### Border
+
+```css
+#DC2626
+```
+
+### Button
+
+```css
+#B91C1C
+```
+
+### Text
+
+```css
+#7F1D1D
+```
+
+Represents:
+
+* Mystery
+* Deception
+* Strategy
+
+---
+
+## 🌸 Sita Theme
+
+Special clue cards:
+
+```css
+Background: #FCE7F3
+Border: #EC4899
+Text: #BE185D
+```
+
+Soft pink for Sita's clues.
+
+---
+
+## ⚡ Divine Arrow Event
+
+```css
+Background: #FEF3C7
+Border: #F59E0B
+Text: #92400E
+```
+
+Golden/yellow glow effect.
+
+---
+
+## 📱 Home Screen Example
+
+```text
+┌────────────────────┐
+│ RAMAYANA           │
+│ QUEST FOR SITA     │
+└────────────────────┘
+
+[ 🎮 Play ]
+
+[ 👤 Profile ]
+
+[ ⚙ Settings ]
+```
+
+* Blue gradient header
+* Golden logo
+* White cards
+* Rounded buttons
+
+---
+
+## CSS Color Variables
+
+```css
+:root{
+  --primary:#1E3A8A;
+  --secondary:#FBBF24;
+
+  --bg:#F8FAFC;
+  --card:#FFFFFF;
+  --text:#1F2937;
+
+  --rama:#2563EB;
+  --rama-light:#DBEAFE;
+
+  --lanka:#DC2626;
+  --lanka-light:#FEE2E2;
+
+  --sita:#EC4899;
+  --sita-light:#FCE7F3;
+
+  --arrow:#F59E0B;
+  --arrow-light:#FEF3C7;
+}
+```
+
+## Design Style
+
+* Modern gaming UI
+* Rounded corners (12–16px)
+* Soft shadows
+* Blue + Gold branding
+* Red highlights only for Lanka elements
+* Clean typography (Poppins, Inter, or Segoe UI)
+
+This theme gives the game a professional look while clearly distinguishing **Team Rama (Blue)** from **Team Lanka (Red)** and keeping the overall Ramayana identity with **gold accents**.

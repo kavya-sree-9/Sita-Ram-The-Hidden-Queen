@@ -1,0 +1,404 @@
+For a **first version (MVP)**, I recommend keeping the tech stack simple:
+
+## 🛠 Tech Stack
+
+### Frontend
+
+* React.js
+* React Router
+* Axios
+* Socket.IO Client
+
+### Backend
+
+* Node.js
+* Express.js
+* Socket.IO
+
+### Database
+
+* MySQL
+
+### Authentication
+
+* JWT (JSON Web Token)
+
+---
+
+# Project Structure
+
+```text
+client/
+│
+├── src/
+│   ├── pages/
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   ├── Home.jsx
+│   │   ├── CreateRoom.jsx
+│   │   ├── JoinRoom.jsx
+│   │   ├── Lobby.jsx
+│   │   ├── Game.jsx
+│   │   └── Result.jsx
+│   │
+│   ├── components/
+│   │   ├── ChatBox.jsx
+│   │   ├── PlayerList.jsx
+│   │   ├── ClueBoard.jsx
+│   │   └── Timer.jsx
+│   │
+│   └── App.jsx
+│
+server/
+│
+├── routes/
+├── controllers/
+├── sockets/
+├── models/
+├── config/
+├── server.js
+└── package.json
+```
+
+---
+
+# MVP Screens
+
+### 1. Login
+
+```text
+Email
+Password
+
+[ Login ]
+[ Register ]
+```
+
+---
+
+### 2. Register
+
+```text
+Username
+Email
+Password
+
+[ Create Account ]
+```
+
+---
+
+### 3. Home
+
+```text
+RAMAYANA
+QUEST FOR SITA
+
+[ Create Room ]
+[ Join Room ]
+```
+
+---
+
+### 4. Create Room
+
+```text
+Room Name
+
+Players:
+6
+10
+20
+40
+50
+
+[ Create ]
+```
+
+---
+
+### 5. Join Room
+
+```text
+Room Code
+
+[ Join ]
+```
+
+---
+
+### 6. Lobby
+
+```text
+Room Code: RM1234
+
+Players 17/20
+
+Player1
+Player2
+Player3
+...
+```
+
+When full:
+
+```text
+Starting Match...
+```
+
+---
+
+### 7. Role Screen
+
+Example:
+
+```text
+YOUR ROLE
+
+HANUMAN
+
+TEAM RAMA
+
+Power:
+Investigate 2 Players
+
+[ Continue ]
+```
+
+---
+
+### 8. Game Screen
+
+Split into 3 sections:
+
+```text
+---------------------
+Timer
+---------------------
+
+Clue Board
+
+---------------------
+
+Team Chat
+
+---------------------
+
+Player List
+
+Player 1
+Player 2
+Player 3
+
+---------------------
+
+Power Button
+```
+
+---
+
+# Socket.IO Events
+
+## Join Room
+
+```javascript
+socket.emit("joinRoom", {
+ roomCode,
+ userId
+});
+```
+
+---
+
+## Chat Message
+
+```javascript
+socket.emit("teamMessage", {
+ roomCode,
+ message
+});
+```
+
+---
+
+## Receive Chat
+
+```javascript
+socket.on("teamMessage", data => {
+ console.log(data);
+});
+```
+
+---
+
+## Match Start
+
+```javascript
+socket.on("matchStart");
+```
+
+---
+
+## Role Assigned
+
+```javascript
+socket.on("roleAssigned");
+```
+
+---
+
+## New Clue
+
+```javascript
+socket.on("newClue");
+```
+
+---
+
+## Investigation
+
+```javascript
+socket.emit("investigate", {
+ targetPlayer
+});
+```
+
+---
+
+## Guess Sita
+
+```javascript
+socket.emit("guessSita", {
+ playerId
+});
+```
+
+---
+
+# Simple MySQL Tables
+
+### users
+
+```sql
+CREATE TABLE users (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(50),
+ email VARCHAR(100),
+ password VARCHAR(255)
+);
+```
+
+---
+
+### rooms
+
+```sql
+CREATE TABLE rooms (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ room_code VARCHAR(20),
+ room_name VARCHAR(100),
+ max_players INT,
+ status VARCHAR(20)
+);
+```
+
+---
+
+### room_players
+
+```sql
+CREATE TABLE room_players (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ room_id INT,
+ user_id INT
+);
+```
+
+---
+
+### matches
+
+```sql
+CREATE TABLE matches (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ room_id INT,
+ winner VARCHAR(20)
+);
+```
+
+---
+
+### player_roles
+
+```sql
+CREATE TABLE player_roles (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ match_id INT,
+ user_id INT,
+ role VARCHAR(50),
+ team VARCHAR(20)
+);
+```
+
+---
+
+### clues
+
+```sql
+CREATE TABLE clues (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ match_id INT,
+ clue_text TEXT,
+ clue_type VARCHAR(20)
+);
+```
+
+---
+
+# MVP Development Order
+
+### Phase 1
+
+✅ Login/Register
+
+✅ Create Room
+
+✅ Join Room
+
+✅ Lobby
+
+---
+
+### Phase 2
+
+✅ Socket.IO Chat
+
+✅ Start Match
+
+✅ Role Assignment
+
+---
+
+### Phase 3
+
+✅ Clue System
+
+✅ Sita Prayer
+
+✅ Maricha Fake Clue
+
+✅ Divine Arrow
+
+---
+
+### Phase 4
+
+✅ Investigation
+
+✅ Guess System
+
+✅ Result Screen
+
+---
+
+This stack (**React + Node.js + Express + MySQL + Socket.IO**) is enough to support your game for 6, 10, 20, 40, and 50-player rooms without adding unnecessary complexity.

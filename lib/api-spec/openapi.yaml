@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Sita Ram - The Hidden Queen game API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: rooms
+    description: Game rooms
+  - name: game
+    description: Gameplay
+  - name: profile
+    description: User profile
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +31,420 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email/password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/google:
+    get:
+      operationId: googleAuthRedirect
+      tags: [auth]
+      summary: Redirect to Google OAuth
+      responses:
+        "302":
+          description: Redirect to Google
+
+  /auth/google/callback:
+    get:
+      operationId: googleAuthCallback
+      tags: [auth]
+      summary: Google OAuth callback
+      parameters:
+        - name: code
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect with token
+
+  /rooms:
+    post:
+      operationId: createRoom
+      tags: [rooms]
+      summary: Create a game room
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /rooms/{code}:
+    get:
+      operationId: getRoom
+      tags: [rooms]
+      summary: Get room by code
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Room data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /rooms/{code}/join:
+    post:
+      operationId: joinRoom
+      tags: [rooms]
+      summary: Join a game room
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinRoomInput"
+      responses:
+        "200":
+          description: Joined
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+
+  /rooms/{code}/players:
+    get:
+      operationId: getRoomPlayers
+      tags: [rooms]
+      summary: Get players in a room
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Player list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoomPlayer"
+
+  /matches/{matchId}:
+    get:
+      operationId: getMatch
+      tags: [game]
+      summary: Get match state
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Match state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /matches/{matchId}/clues:
+    get:
+      operationId: getClues
+      tags: [game]
+      summary: Get clues for a match
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Clue list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Clue"
+
+  /matches/{matchId}/clues/add:
+    post:
+      operationId: addClue
+      tags: [game]
+      summary: Add a clue (power action)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClueInput"
+      responses:
+        "201":
+          description: Clue added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Clue"
+
+  /matches/{matchId}/investigate:
+    post:
+      operationId: investigate
+      tags: [game]
+      summary: Investigate a player (Hanuman power)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestigateInput"
+      responses:
+        "200":
+          description: Investigation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestigationResult"
+
+  /matches/{matchId}/guess:
+    post:
+      operationId: guessSita
+      tags: [game]
+      summary: Guess Sita's identity
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuessInput"
+      responses:
+        "200":
+          description: Guess result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuessResult"
+
+  /matches/{matchId}/role:
+    get:
+      operationId: getMyRole
+      tags: [game]
+      summary: Get my role in a match
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Role info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayerRole"
+
+  /matches/{matchId}/result:
+    get:
+      operationId: getMatchResult
+      tags: [game]
+      summary: Get match result and role reveal
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Match result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchResult"
+
+  /profile:
+    get:
+      operationId: getProfile
+      tags: [profile]
+      summary: Get current user profile with stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+    patch:
+      operationId: updateProfile
+      tags: [profile]
+      summary: Update profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [profile]
+      summary: Top players by wins
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +454,281 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    RegisterInput:
+      type: object
+      required: [username, email, password]
+      properties:
+        username:
+          type: string
+          minLength: 2
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, username, email]
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        googleId:
+          type: ["string", "null"]
+
+    RoomInput:
+      type: object
+      required: [roomName, maxPlayers]
+      properties:
+        roomName:
+          type: string
+        maxPlayers:
+          type: integer
+          enum: [6, 10, 20, 40, 50]
+        password:
+          type: ["string", "null"]
+
+    JoinRoomInput:
+      type: object
+      properties:
+        password:
+          type: ["string", "null"]
+
+    Room:
+      type: object
+      required: [id, roomCode, roomName, maxPlayers, status, currentPlayers]
+      properties:
+        id:
+          type: string
+        roomCode:
+          type: string
+        roomName:
+          type: string
+        maxPlayers:
+          type: integer
+        currentPlayers:
+          type: integer
+        status:
+          type: string
+          enum: [waiting, playing, finished]
+        hasPassword:
+          type: boolean
+        matchId:
+          type: ["string", "null"]
+
+    RoomPlayer:
+      type: object
+      required: [userId, username, ready]
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        ready:
+          type: boolean
+
+    Match:
+      type: object
+      required: [id, roomId, status, timeLeft, guessesLeft]
+      properties:
+        id:
+          type: string
+        roomId:
+          type: string
+        status:
+          type: string
+          enum: [active, finished]
+        timeLeft:
+          type: integer
+        winner:
+          type: ["string", "null"]
+        guessesLeft:
+          type: integer
+
+    Clue:
+      type: object
+      required: [id, matchId, clueText, clueType, createdAt]
+      properties:
+        id:
+          type: string
+        matchId:
+          type: string
+        clueText:
+          type: string
+        clueType:
+          type: string
+          enum: [real, fake, divine, system]
+        createdBy:
+          type: ["string", "null"]
+        createdByUsername:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ClueInput:
+      type: object
+      required: [clueText, clueType]
+      properties:
+        clueText:
+          type: string
+        clueType:
+          type: string
+          enum: [real, fake, divine, system]
+
+    InvestigateInput:
+      type: object
+      required: [targetUserId]
+      properties:
+        targetUserId:
+          type: string
+
+    InvestigationResult:
+      type: object
+      required: [result, targetUsername]
+      properties:
+        result:
+          type: string
+          enum: [suspicious, not_suspicious, blocked, altered]
+        targetUsername:
+          type: string
+
+    GuessInput:
+      type: object
+      required: [targetUserId]
+      properties:
+        targetUserId:
+          type: string
+
+    GuessResult:
+      type: object
+      required: [correct, message, guessesLeft]
+      properties:
+        correct:
+          type: boolean
+        message:
+          type: string
+        guessesLeft:
+          type: integer
+        matchWinner:
+          type: ["string", "null"]
+
+    PlayerRole:
+      type: object
+      required: [role, team, usesLeft]
+      properties:
+        role:
+          type: string
+        team:
+          type: string
+          enum: [RAMA, LANKA]
+        usesLeft:
+          type: integer
+        ability:
+          type: string
+        playerNumber:
+          type: integer
+
+    MatchResult:
+      type: object
+      required: [matchId, winner, roles]
+      properties:
+        matchId:
+          type: string
+        winner:
+          type: string
+          enum: [RAMA, LANKA]
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleReveal"
+
+    RoleReveal:
+      type: object
+      required: [userId, username, role, team]
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        role:
+          type: string
+        team:
+          type: string
+
+    Profile:
+      type: object
+      required: [id, username, email, matchesPlayed, matchesWon, avatar]
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+        email:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        matchesPlayed:
+          type: integer
+        matchesWon:
+          type: integer
+        favoriteRole:
+          type: ["string", "null"]
+
+    ProfileUpdate:
+      type: object
+      properties:
+        username:
+          type: string
+        avatar:
+          type: ["string", "null"]
+
+    LeaderboardEntry:
+      type: object
+      required: [userId, username, matchesWon, matchesPlayed]
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        matchesWon:
+          type: integer
+        matchesPlayed:
+          type: integer
+        avatar:
+          type: ["string", "null"]

@@ -1,0 +1,219 @@
+The easiest way is to let the **server automatically assign roles**, and the team is determined by the role.
+
+## Step 1: Room Becomes Full
+
+Example:
+
+```text
+20/20 Players Joined
+```
+
+Server starts the match.
+
+---
+
+## Step 2: Load Role Configuration
+
+For a 20-player room:
+
+```javascript
+const roles = [
+  "Rama",
+  "Hanuman",
+  "Lakshmana",
+  "Scout",
+  "Scout",
+  "Scout",
+  "Warrior",
+  "Warrior",
+  "Warrior",
+  "Warrior",
+
+  "Ravana",
+  "Sita",
+  "Maricha",
+  "Indrajit",
+  "ShapeShifter",
+  "ShapeShifter",
+  "ShapeShifter",
+  "ShapeShifter",
+  "ShapeShifter",
+  "ShapeShifter"
+];
+```
+
+---
+
+## Step 3: Shuffle Players
+
+Example joined players:
+
+```javascript
+const players = [
+  101,102,103,104,105,
+  106,107,108,109,110,
+  111,112,113,114,115,
+  116,117,118,119,120
+];
+```
+
+Shuffle them:
+
+```javascript
+players.sort(() => Math.random() - 0.5);
+```
+
+---
+
+## Step 4: Assign Roles
+
+```javascript
+const assignments = [];
+
+for(let i=0; i<players.length; i++) {
+  assignments.push({
+    userId: players[i],
+    role: roles[i]
+  });
+}
+```
+
+Example result:
+
+```text
+User 103 → Rama
+User 118 → Scout
+User 112 → Ravana
+User 105 → Sita
+```
+
+---
+
+## Step 5: Determine Team Automatically
+
+Create a helper function:
+
+```javascript
+function getTeam(role) {
+  const ramaRoles = [
+    "Rama",
+    "Hanuman",
+    "Lakshmana",
+    "Scout",
+    "Warrior"
+  ];
+
+  return ramaRoles.includes(role)
+    ? "RAMA"
+    : "LANKA";
+}
+```
+
+---
+
+## Step 6: Save to Database
+
+```javascript
+for(const player of assignments){
+
+  const team = getTeam(player.role);
+
+  await db.query(
+    `
+    INSERT INTO player_roles
+    (match_id,user_id,role,team)
+    VALUES (?,?,?,?)
+    `,
+    [
+      matchId,
+      player.userId,
+      player.role,
+      team
+    ]
+  );
+}
+```
+
+---
+
+## Step 7: Send Role to Each Player
+
+Using Socket.IO:
+
+```javascript
+io.to(socketId).emit(
+  "roleAssigned",
+  {
+    role: "Hanuman",
+    team: "RAMA"
+  }
+);
+```
+
+Player sees:
+
+```text
+YOUR ROLE
+
+Hanuman
+
+TEAM RAMA
+```
+
+Only that player receives their role.
+
+---
+
+## Team Chat Separation
+
+When role assignment is complete:
+
+```javascript
+socket.join("RAMA_ROOM");
+```
+
+or
+
+```javascript
+socket.join("LANKA_ROOM");
+```
+
+Then messages are sent only to that team:
+
+```javascript
+io.to("RAMA_ROOM")
+  .emit("message", data);
+```
+
+or
+
+```javascript
+io.to("LANKA_ROOM")
+  .emit("message", data);
+```
+
+---
+
+## Complete Automatic Flow
+
+```text
+Room Full
+↓
+Load Role List
+↓
+Shuffle Players
+↓
+Assign Roles
+↓
+Determine Team From Role
+↓
+Save To MySQL
+↓
+Send Role To Player
+↓
+Join Team Chat
+↓
+Start Match
+```
+
+This approach works for **6, 10, 20, 40, and 50-player rooms**. The only thing that changes is the predefined role list for that room size; the assignment logic stays exactly the same.
