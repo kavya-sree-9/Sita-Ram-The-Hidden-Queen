@@ -4,6 +4,7 @@ import authRouter from "./auth.js";
 import roomsRouter from "./rooms.js";
 import gameRouter from "./game.js";
 import profileRouter from "./profile.js";
+import friendsRouter from "./friends.js";
 import { findAll, readStore } from "../lib/store.js";
 
 const router: IRouter = Router();
@@ -13,6 +14,7 @@ router.use("/auth", authRouter);
 router.use("/rooms", roomsRouter);
 router.use("/matches", gameRouter);
 router.use("/profile", profileRouter);
+router.use("/friends", friendsRouter);
 
 router.get("/leaderboard", (req, res) => {
   interface StoredProfile { id: string; userId: string; matchesPlayed: number; matchesWon: number; favoriteRole: string | null; }

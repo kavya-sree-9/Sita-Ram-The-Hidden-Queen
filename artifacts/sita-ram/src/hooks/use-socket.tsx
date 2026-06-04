@@ -1,6 +1,8 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react";
 import { io, Socket } from "socket.io-client";
 import { useAuth } from "./use-auth";
+import { useToast } from "./use-toast";
+import { useLocation } from "wouter";
 
 interface SocketContextType {
   socket: Socket | null;
@@ -10,12 +12,14 @@ interface SocketContextType {
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
 
 export function SocketProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !token) {
       if (socket) {
         socket.disconnect();
         setSocket(null);
@@ -25,25 +29,33 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const newSocket = io("/", {
       path: "/api/socket.io",
-      auth: {
-        token: localStorage.getItem("siitaram_token"),
-      },
+      auth: { token },
     });
 
     newSocket.on("connect", () => {
       setIsConnected(true);
+      newSocket.emit("joinUserRoom", { token });
     });
 
     newSocket.on("disconnect", () => {
       setIsConnected(false);
     });
 
+    newSocket.on("friendInvite", (data: { fromUsername: string; roomCode: string }) => {
+      toast({
+        title: `⚔️ ${data.fromUsername} invited you to battle!`,
+        description: `Room code: ${data.roomCode} — tap to join`,
+        duration: 10000,
+      });
+    });
+
     setSocket(newSocket);
 
     return () => {
+      newSocket.off("friendInvite");
       newSocket.disconnect();
     };
-  }, [user]);
+  }, [user, token]);
 
   return (
     <SocketContext.Provider value={{ socket, isConnected }}>

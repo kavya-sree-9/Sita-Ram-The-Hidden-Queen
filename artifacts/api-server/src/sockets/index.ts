@@ -204,6 +204,33 @@ export function setupSockets(httpServer: HttpServer): SocketServer {
       }
     });
 
+    socket.on("joinUserRoom", (data: { token: string }) => {
+      try {
+        const payload = verifyToken(data.token);
+        if (!payload) return;
+        socket.join(`user:${payload.userId}`);
+        logger.info({ userId: payload.userId }, "User joined personal room");
+      } catch (err) {
+        logger.error({ err }, "joinUserRoom socket error");
+      }
+    });
+
+    socket.on("friendInvite", (data: { toUserId: string; roomCode: string; token: string }) => {
+      try {
+        const payload = verifyToken(data.token);
+        if (!payload) return;
+        const users = readStore<StoredUser>("users");
+        const from = users.find((u) => u.id === payload.userId);
+        io.to(`user:${data.toUserId}`).emit("friendInvite", {
+          fromUserId: payload.userId,
+          fromUsername: from?.username || "Unknown",
+          roomCode: data.roomCode,
+        });
+      } catch (err) {
+        logger.error({ err }, "friendInvite socket error");
+      }
+    });
+
     socket.on("disconnect", () => {
       logger.info({ socketId: socket.id }, "Socket disconnected");
     });

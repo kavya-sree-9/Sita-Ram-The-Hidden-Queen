@@ -1,0 +1,13 @@
+[
+  {
+    "id": "3a066922-7080-49c8-a012-df14a5901ded",
+    "roomCode": "PEMN3T",
+    "roomName": "lanka hunt",
+    "maxPlayers": 50,
+    "passwordHash": null,
+    "status": "waiting",
+    "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
+    "matchId": null,
+    "createdAt": "2026-06-04T06:45:49.193Z"
+  }
+]

@@ -20,6 +20,7 @@ import Lobby from "@/pages/lobby";
 import RoleReveal from "@/pages/role-reveal";
 import Game from "@/pages/game";
 import Result from "@/pages/result";
+import Friends from "@/pages/friends";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,7 +37,7 @@ function Router() {
       <Route path="/" component={Splash} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
-      
+
       <Route path="/home">
         <ProtectedRoute component={Home} />
       </Route>
@@ -66,6 +67,9 @@ function Router() {
       </Route>
       <Route path="/settings">
         <ProtectedRoute component={Settings} />
+      </Route>
+      <Route path="/friends">
+        <ProtectedRoute component={Friends} />
       </Route>
 
       <Route component={NotFound} />
