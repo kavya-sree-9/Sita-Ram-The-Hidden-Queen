@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from "http";
 import { Server as SocketServer } from "socket.io";
 import { v4 as uuidv4 } from "uuid";
-import { findOne, findAll, insert, update, readStore } from "../lib/store.js";
+import { findOne, findAll, insert, update, remove, readStore } from "../lib/store.js";
 import { verifyToken } from "../lib/auth.js";
 import { getRolesForSize, shuffleArray, getTeam, getDefaultUses } from "../lib/roles.js";
 import { logger } from "../lib/logger.js";
@@ -59,6 +59,15 @@ interface StoredClue {
   clueType: "real" | "fake" | "divine" | "system";
   createdBy: string | null;
   createdAt: string;
+}
+
+interface StoredClueReaction {
+  id: string;
+  clueId: string;
+  matchId: string;
+  userId: string;
+  team: string;
+  reaction: "suspicious" | "trustworthy";
 }
 
 const matchTimers = new Map<string, NodeJS.Timeout>();
@@ -201,6 +210,38 @@ export function setupSockets(httpServer: HttpServer): SocketServer {
         }
       } catch (err) {
         logger.error({ err }, "usePower socket error");
+      }
+    });
+
+    socket.on("reactToClue", (data: { matchId: string; clueId: string; reaction: "suspicious" | "trustworthy"; token: string }) => {
+      try {
+        const payload = verifyToken(data.token);
+        if (!payload) return;
+        const match = findOne<StoredMatch>("matches", (m) => m.id === data.matchId);
+        if (!match || match.status !== "active") return;
+        const playerRole = findOne<StoredPlayerRole>("player_roles", (pr) => pr.matchId === data.matchId && pr.userId === payload.userId);
+        if (!playerRole) return;
+
+        const existing = findOne<StoredClueReaction>("clue_reactions", (r) => r.clueId === data.clueId && r.userId === payload.userId);
+        if (existing) {
+          if (existing.reaction === data.reaction) {
+            remove<StoredClueReaction>("clue_reactions", (r) => r.id === existing.id);
+          } else {
+            update<StoredClueReaction>("clue_reactions", (r) => r.id === existing.id, (r) => ({ ...r, reaction: data.reaction }));
+          }
+        } else {
+          insert<StoredClueReaction>("clue_reactions", { id: uuidv4(), clueId: data.clueId, matchId: data.matchId, userId: payload.userId, team: playerRole.team, reaction: data.reaction });
+        }
+
+        const teamReactions = findAll<StoredClueReaction>("clue_reactions", (r) => r.clueId === data.clueId && r.team === playerRole.team);
+        const suspicious = teamReactions.filter((r) => r.reaction === "suspicious").length;
+        const trustworthy = teamReactions.filter((r) => r.reaction === "trustworthy").length;
+        const room = findOne<StoredRoom>("rooms", (r) => r.id === match.roomId);
+        if (room) {
+          io.to(`team:${playerRole.team}:${room.roomCode}`).emit("clueReaction", { clueId: data.clueId, suspicious, trustworthy });
+        }
+      } catch (err) {
+        logger.error({ err }, "reactToClue socket error");
       }
     });
 

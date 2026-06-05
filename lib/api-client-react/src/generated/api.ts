@@ -35,6 +35,7 @@ import type {
   LoginInput,
   Match,
   MatchResult,
+  MatchStats,
   PlayerRole,
   Profile,
   ProfileUpdate,
@@ -1246,6 +1247,83 @@ export function useGetMyRole<TData = Awaited<ReturnType<typeof getMyRole>>, TErr
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetMyRoleQueryOptions(matchId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetMatchStatsUrl = (matchId: string,) => {
+
+
+
+
+  return `/api/matches/${matchId}/stats`
+}
+
+/**
+ * @summary Get per-player stats for a match
+ */
+export const getMatchStats = async (matchId: string, options?: RequestInit): Promise<MatchStats> => {
+
+  return customFetch<MatchStats>(getGetMatchStatsUrl(matchId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMatchStatsQueryKey = (matchId: string,) => {
+    return [
+    `/api/matches/${matchId}/stats`
+    ] as const;
+    }
+
+
+export const getGetMatchStatsQueryOptions = <TData = Awaited<ReturnType<typeof getMatchStats>>, TError = ErrorType<unknown>>(matchId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMatchStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMatchStatsQueryKey(matchId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMatchStats>>> = ({ signal }) => getMatchStats(matchId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(matchId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMatchStats>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMatchStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getMatchStats>>>
+export type GetMatchStatsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get per-player stats for a match
+ */
+
+export function useGetMatchStats<TData = Awaited<ReturnType<typeof getMatchStats>>, TError = ErrorType<unknown>>(
+ matchId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMatchStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMatchStatsQueryOptions(matchId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

@@ -370,6 +370,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/PlayerRole"
 
+  /matches/{matchId}/stats:
+    get:
+      operationId: getMatchStats
+      tags: [game]
+      summary: Get per-player stats for a match
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Match stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchStats"
+
   /matches/{matchId}/result:
     get:
       operationId: getMatchResult
@@ -719,6 +740,44 @@ components:
           type: string
         avatar:
           type: ["string", "null"]
+
+    PlayerStat:
+      type: object
+      required: [userId, username, role, team, cluesPosted, powersUsed, investigationsDone, guessesMade, won]
+      properties:
+        userId:
+          type: string
+        username:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        role:
+          type: string
+        team:
+          type: string
+        cluesPosted:
+          type: integer
+        powersUsed:
+          type: integer
+        investigationsDone:
+          type: integer
+        guessesMade:
+          type: integer
+        won:
+          type: boolean
+
+    MatchStats:
+      type: object
+      required: [matchId, winner, players]
+      properties:
+        matchId:
+          type: string
+        winner:
+          type: ["string", "null"]
+        players:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlayerStat"
 
     LeaderboardEntry:
       type: object

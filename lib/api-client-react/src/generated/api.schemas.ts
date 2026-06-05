@@ -235,6 +235,27 @@ export interface ProfileUpdate {
   avatar?: string | null;
 }
 
+export interface PlayerStat {
+  userId: string;
+  username: string;
+  /** @nullable */
+  avatar?: string | null;
+  role: string;
+  team: string;
+  cluesPosted: number;
+  powersUsed: number;
+  investigationsDone: number;
+  guessesMade: number;
+  won: boolean;
+}
+
+export interface MatchStats {
+  matchId: string;
+  /** @nullable */
+  winner: string | null;
+  players: PlayerStat[];
+}
+
 export interface LeaderboardEntry {
   userId: string;
   username: string;

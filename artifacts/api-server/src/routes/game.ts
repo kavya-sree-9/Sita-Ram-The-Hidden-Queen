@@ -2,7 +2,7 @@ import { Router } from "express";
 import { v4 as uuidv4 } from "uuid";
 import { findOne, findAll, insert, update, readStore } from "../lib/store.js";
 import { authenticate, type AuthRequest } from "../middlewares/authenticate.js";
-import { getRoleAbility } from "../lib/roles.js";
+import { getRoleAbility, getDefaultUses } from "../lib/roles.js";
 
 const router = Router();
 
@@ -271,6 +271,34 @@ router.get("/:matchId/role", authenticate, (req: AuthRequest, res) => {
     ability: getRoleAbility(playerRole.role as Parameters<typeof getRoleAbility>[0]),
     playerNumber: playerRole.playerNumber,
   });
+});
+
+router.get("/:matchId/stats", authenticate, (req: AuthRequest, res) => {
+  const matchId = req.params["matchId"]!;
+  const match = findOne<StoredMatch>("matches", (m) => m.id === matchId);
+  if (!match) { res.status(404).json({ error: "Match not found" }); return; }
+  const roles = findAll<StoredPlayerRole>("player_roles", (pr) => pr.matchId === matchId);
+  const users = readStore<StoredUser>("users");
+  const clues = findAll<StoredClue>("clues", (c) => c.matchId === matchId && c.createdBy !== null);
+  const investigations = findAll<StoredInvestigation>("investigations", (i) => i.matchId === matchId);
+  const guesses = findAll<StoredGuess>("guesses", (g) => g.matchId === matchId);
+  const players = roles.map((pr) => {
+    const user = users.find((u) => u.id === pr.userId);
+    const defaultUses = getDefaultUses(pr.role as Parameters<typeof getDefaultUses>[0]);
+    return {
+      userId: pr.userId,
+      username: user?.username || "Unknown",
+      avatar: (user as any)?.avatar || null,
+      role: pr.role,
+      team: pr.team,
+      cluesPosted: clues.filter((c) => c.createdBy === pr.userId).length,
+      powersUsed: Math.max(0, defaultUses - pr.usesLeft),
+      investigationsDone: investigations.filter((i) => i.investigatorId === pr.userId).length,
+      guessesMade: guesses.filter((g) => g.guessedBy === pr.userId).length,
+      won: match.winner !== null && pr.team === match.winner,
+    };
+  });
+  res.json({ matchId: match.id, winner: match.winner, players });
 });
 
 router.get("/:matchId/result", (req, res) => {

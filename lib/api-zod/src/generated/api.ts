@@ -245,6 +245,31 @@ export const GetMyRoleResponse = zod.object({
 
 
 /**
+ * @summary Get per-player stats for a match
+ */
+export const GetMatchStatsParams = zod.object({
+  "matchId": zod.coerce.string()
+})
+
+export const GetMatchStatsResponse = zod.object({
+  "matchId": zod.string(),
+  "winner": zod.string().nullable(),
+  "players": zod.array(zod.object({
+  "userId": zod.string(),
+  "username": zod.string(),
+  "avatar": zod.string().nullish(),
+  "role": zod.string(),
+  "team": zod.string(),
+  "cluesPosted": zod.number(),
+  "powersUsed": zod.number(),
+  "investigationsDone": zod.number(),
+  "guessesMade": zod.number(),
+  "won": zod.boolean()
+}))
+})
+
+
+/**
  * @summary Get match result and role reveal
  */
 export const GetMatchResultParams = zod.object({

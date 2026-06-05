@@ -74,6 +74,8 @@ export default function Game() {
   const [isActing, setIsActing] = useState(false);
   const [roomCode, setRoomCode] = useState<string>("");
   const [matchEnded, setMatchEnded] = useState(false);
+  const [reactions, setReactions] = useState<Record<string, { suspicious: number; trustworthy: number }>>({});
+  const [myReactions, setMyReactions] = useState<Record<string, "suspicious" | "trustworthy" | null>>({});
   const chatEndRef = useRef<HTMLDivElement>(null);
   const joinedTeamChat = useRef(false);
 
@@ -144,16 +146,22 @@ export default function Game() {
       setTimeout(() => setLocation(`/result/${matchId}`), 2500);
     };
 
+    const handleClueReaction = (data: { clueId: string; suspicious: number; trustworthy: number }) => {
+      setReactions((prev) => ({ ...prev, [data.clueId]: { suspicious: data.suspicious, trustworthy: data.trustworthy } }));
+    };
+
     socket.on("teamMessage", handleTeamMessage);
     socket.on("timerUpdate", handleTimerUpdate);
     socket.on("newClue", handleNewClue);
     socket.on("matchEnd", handleMatchEnd);
+    socket.on("clueReaction", handleClueReaction);
 
     return () => {
       socket.off("teamMessage", handleTeamMessage);
       socket.off("timerUpdate", handleTimerUpdate);
       socket.off("newClue", handleNewClue);
       socket.off("matchEnd", handleMatchEnd);
+      socket.off("clueReaction", handleClueReaction);
     };
   }, [socket, isConnected, matchId, matchEnded, setLocation, toast]);
 
@@ -171,6 +179,14 @@ export default function Game() {
       token,
     });
     setChatInput("");
+  }
+
+  function reactClue(clueId: string, reaction: "suspicious" | "trustworthy") {
+    if (!socket || !matchId || !token) return;
+    const current = myReactions[clueId];
+    const next = current === reaction ? null : reaction;
+    setMyReactions((prev) => ({ ...prev, [clueId]: next }));
+    socket.emit("reactToClue", { matchId, clueId, reaction, token });
   }
 
   async function activatePower(textArg?: string) {
@@ -477,7 +493,23 @@ export default function Game() {
                               {c.clueText}
                             </p>
                           </div>
-                          <div className="flex items-center justify-end mt-2 pl-3.5">
+                          <div className="flex items-center justify-between mt-2.5 pl-3.5">
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => reactClue(c.id, "suspicious")}
+                                className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] transition-all ${myReactions[c.id] === "suspicious" ? "bg-amber-500/25 text-amber-300" : "hover:bg-white/8 text-white/30 hover:text-white/60"}`}
+                                title="Mark suspicious"
+                              >
+                                👁️ {reactions[c.id]?.suspicious || 0}
+                              </button>
+                              <button
+                                onClick={() => reactClue(c.id, "trustworthy")}
+                                className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] transition-all ${myReactions[c.id] === "trustworthy" ? "bg-emerald-500/25 text-emerald-300" : "hover:bg-white/8 text-white/30 hover:text-white/60"}`}
+                                title="Mark trustworthy"
+                              >
+                                ✅ {reactions[c.id]?.trustworthy || 0}
+                              </button>
+                            </div>
                             {c.createdByUsername && (
                               <span className="text-[9px] text-white/25 truncate max-w-[80px]">
                                 — {c.createdByUsername}
