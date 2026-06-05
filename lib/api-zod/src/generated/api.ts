@@ -98,6 +98,7 @@ export const GetRoomResponse = zod.object({
   "currentPlayers": zod.number(),
   "status": zod.enum(['waiting', 'playing', 'finished']),
   "hasPassword": zod.boolean().optional(),
+  "hostId": zod.string().optional(),
   "matchId": zod.string().nullish()
 })
 
@@ -121,6 +122,7 @@ export const JoinRoomResponse = zod.object({
   "currentPlayers": zod.number(),
   "status": zod.enum(['waiting', 'playing', 'finished']),
   "hasPassword": zod.boolean().optional(),
+  "hostId": zod.string().optional(),
   "matchId": zod.string().nullish()
 })
 

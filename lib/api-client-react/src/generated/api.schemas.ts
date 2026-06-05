@@ -81,6 +81,7 @@ export interface Room {
   currentPlayers: number;
   status: RoomStatus;
   hasPassword?: boolean;
+  hostId?: string;
   /** @nullable */
   matchId?: string | null;
 }

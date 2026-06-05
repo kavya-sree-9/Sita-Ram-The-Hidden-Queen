@@ -547,6 +547,8 @@ components:
           enum: [waiting, playing, finished]
         hasPassword:
           type: boolean
+        hostId:
+          type: string
         matchId:
           type: ["string", "null"]
 

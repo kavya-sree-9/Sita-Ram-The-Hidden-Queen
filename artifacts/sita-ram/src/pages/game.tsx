@@ -68,7 +68,6 @@ export default function Game() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [clueText, setClueText] = useState("");
-  const [clueTab, setClueTab] = useState<"all" | "real" | "fake" | "system">("all");
   const [localTimeLeft, setLocalTimeLeft] = useState(600);
   const [localUsesLeft, setLocalUsesLeft] = useState(0);
   const [localGuessesLeft, setLocalGuessesLeft] = useState(3);
@@ -277,19 +276,6 @@ export default function Game() {
   const hasPower = hasSinglePower || hasTextPower || hasTargetPower;
   const canGuess = isRama && localGuessesLeft > 0;
 
-  const filteredClues = localClues.filter((c) =>
-    clueTab === "all"
-      ? true
-      : clueTab === "system"
-      ? c.clueType === "system" || c.clueType === "divine"
-      : c.clueType === clueTab
-  );
-
-  const clueCountsByTab = {
-    real: localClues.filter((c) => c.clueType === "real").length,
-    fake: localClues.filter((c) => c.clueType === "fake").length,
-    system: localClues.filter((c) => c.clueType === "system" || c.clueType === "divine").length,
-  };
 
   if (isLoadingMatch || !match || !roleData) {
     return (
@@ -464,76 +450,34 @@ export default function Game() {
                 </span>
                 <span className="text-[10px] font-mono text-gold/50">{localClues.length}</span>
               </div>
-              <div className="flex gap-0.5">
-                {(["all", "real", "fake", "system"] as const).map((tab) => {
-                  const count = tab === "all" ? localClues.length : clueCountsByTab[tab as keyof typeof clueCountsByTab];
-                  const isActive = clueTab === tab;
-                  const colors: Record<string, string> = {
-                    all: "#fff",
-                    real: "#60A5FA",
-                    fake: "#F87171",
-                    system: "#FCD34D",
-                  };
-                  return (
-                    <button
-                      key={tab}
-                      onClick={() => setClueTab(tab)}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] uppercase tracking-wider font-medium transition-all ${
-                        isActive ? "bg-white/10" : "hover:bg-white/5 opacity-40"
-                      }`}
-                      style={{ color: isActive ? colors[tab] : "#fff" }}
-                    >
-                      {tab} ({count})
-                    </button>
-                  );
-                })}
-              </div>
+              <span className="text-[10px] text-white/30 font-mono">{localClues.length} found</span>
             </div>
 
             <ScrollArea className="flex-1 p-3">
-              {filteredClues.length === 0 ? (
+              {localClues.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-32 opacity-30">
                   <BookOpen className="h-8 w-8 mb-2" />
-                  <p className="text-xs">
-                    {clueTab === "all" ? "No clues discovered yet..." : `No ${clueTab} clues yet.`}
-                  </p>
+                  <p className="text-xs">No clues discovered yet...</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 xl:grid-cols-3 gap-2">
                   <AnimatePresence>
-                    {filteredClues.map((c) => {
-                      const cfg = {
-                        real: { border: "rgba(96,165,250,0.3)", bg: "rgba(30,58,138,0.35)", text: "#93C5FD", dot: "#60A5FA", label: "REAL" },
-                        fake: { border: "rgba(248,113,113,0.3)", bg: "rgba(127,29,29,0.35)", text: "#FCA5A5", dot: "#F87171", label: "FAKE" },
-                        divine: { border: "rgba(252,211,77,0.3)", bg: "rgba(120,53,15,0.35)", text: "#FDE68A", dot: "#FCD34D", label: "DIVINE" },
-                        system: { border: "rgba(255,255,255,0.15)", bg: "rgba(255,255,255,0.04)", text: "#CBD5E1", dot: "#94A3B8", label: "SYSTEM" },
-                      }[c.clueType] || { border: "rgba(255,255,255,0.1)", bg: "rgba(255,255,255,0.04)", text: "#CBD5E1", dot: "#94A3B8", label: "?" };
-
-                      return (
+                    {localClues.map((c) => (
                         <motion.div
                           key={c.id}
                           initial={{ opacity: 0, y: 12, scale: 0.95 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           transition={{ duration: 0.3 }}
                           className="p-3 rounded-xl relative overflow-hidden"
-                          style={{ background: cfg.bg, border: `1px solid ${cfg.border}` }}
+                          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}
                         >
                           <div className="flex items-start gap-2">
-                            <div
-                              className="h-1.5 w-1.5 rounded-full shrink-0 mt-1.5"
-                              style={{ background: cfg.dot }}
-                            />
-                            <p className="text-xs leading-relaxed" style={{ color: cfg.text }}>
+                            <div className="h-1.5 w-1.5 rounded-full shrink-0 mt-1.5 bg-white/30" />
+                            <p className="text-xs leading-relaxed text-white/75">
                               {c.clueText}
                             </p>
                           </div>
-                          <div className="flex items-center justify-between mt-2 pl-3.5">
-                            <span
-                              className="text-[9px] uppercase tracking-wider font-bold opacity-50"
-                              style={{ color: cfg.dot }}
-                            >
-                              {cfg.label}
-                            </span>
+                          <div className="flex items-center justify-end mt-2 pl-3.5">
                             {c.createdByUsername && (
                               <span className="text-[9px] text-white/25 truncate max-w-[80px]">
                                 — {c.createdByUsername}
@@ -541,8 +485,7 @@ export default function Game() {
                             )}
                           </div>
                         </motion.div>
-                      );
-                    })}
+                    ))}
                   </AnimatePresence>
                 </div>
               )}
