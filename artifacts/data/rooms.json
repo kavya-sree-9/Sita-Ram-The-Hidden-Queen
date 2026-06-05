@@ -97,5 +97,16 @@
     "hostId": "8dfed497-0355-4967-b041-c66967623fa2",
     "matchId": null,
     "createdAt": "2026-06-04T09:16:06.630Z"
+  },
+  {
+    "id": "0e31d430-8b64-4a20-b806-2acf2c9b0f14",
+    "roomCode": "4CPAR2",
+    "roomName": "sai",
+    "maxPlayers": 6,
+    "passwordHash": null,
+    "status": "waiting",
+    "hostId": "504a5bf9-59fe-42e7-8f5c-fa52a74cf2b5",
+    "matchId": null,
+    "createdAt": "2026-06-04T09:40:52.719Z"
   }
 ]
