@@ -58,5 +58,11 @@
     "roomId": "0e31d430-8b64-4a20-b806-2acf2c9b0f14",
     "userId": "504a5bf9-59fe-42e7-8f5c-fa52a74cf2b5",
     "joinedAt": "2026-06-04T09:40:52.719Z"
+  },
+  {
+    "id": "dcb1cdd9-e142-489b-89a9-9aa382c74b9b",
+    "roomId": "2cf6b790-3de2-47b4-aab5-e18268176246",
+    "userId": "a56fac75-566d-47af-8c1f-18322723e583",
+    "joinedAt": "2026-06-06T04:59:58.163Z"
   }
 ]

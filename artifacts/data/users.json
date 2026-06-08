@@ -52,5 +52,23 @@
     "avatar": null,
     "googleId": null,
     "createdAt": "2026-06-04T09:39:54.889Z"
+  },
+  {
+    "id": "4a08524e-f343-4a22-b5bf-de40c0912a16",
+    "username": "nyra",
+    "email": "nyra@test.com",
+    "passwordHash": "$2b$10$XbohcNiy8YJcaf6xrNCtWuZJLE531W7/9tFYKkTVySwXCn6eP7DAi",
+    "avatar": null,
+    "googleId": null,
+    "createdAt": "2026-06-06T04:49:31.151Z"
+  },
+  {
+    "id": "a56fac75-566d-47af-8c1f-18322723e583",
+    "username": "sita",
+    "email": "sita@gmail.com",
+    "passwordHash": "$2b$10$q3gZotskRmkp61AHTf3LpeGJR03p.y3cY2L.lOuTLU.V/WFdzr9JO",
+    "avatar": null,
+    "googleId": null,
+    "createdAt": "2026-06-06T04:59:25.153Z"
   }
 ]

@@ -108,5 +108,16 @@
     "hostId": "504a5bf9-59fe-42e7-8f5c-fa52a74cf2b5",
     "matchId": null,
     "createdAt": "2026-06-04T09:40:52.719Z"
+  },
+  {
+    "id": "2cf6b790-3de2-47b4-aab5-e18268176246",
+    "roomCode": "U2WGBY",
+    "roomName": "sitaram",
+    "maxPlayers": 6,
+    "passwordHash": null,
+    "status": "waiting",
+    "hostId": "a56fac75-566d-47af-8c1f-18322723e583",
+    "matchId": null,
+    "createdAt": "2026-06-06T04:59:58.161Z"
   }
 ]

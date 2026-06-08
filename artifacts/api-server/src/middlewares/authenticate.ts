@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { verifyToken } from "../lib/auth.js";
 
 export interface AuthRequest extends Request {

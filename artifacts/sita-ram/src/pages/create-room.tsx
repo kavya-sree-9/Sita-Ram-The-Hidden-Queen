@@ -1,12 +1,5 @@
-import { useLocation } from "wouter";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { ChevronLeft, Loader2 } from "lucide-react";
-import { useCreateRoom } from "@workspace/api-client-react";
-import { RoomInputMaxPlayers } from "@workspace/api-client-react/src/generated/api.schemas";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -15,6 +8,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -22,8 +16,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { RoomInputMaxPlayers, useCreateRoom } from "@workspace/api-client-react";
+import { ChevronLeft, Loader2 } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { useLocation } from "wouter";
+import * as z from "zod";
 
 const formSchema = z.object({
   roomName: z.string().min(2, "Realm name must be at least 2 characters"),

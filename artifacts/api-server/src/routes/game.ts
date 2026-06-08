@@ -1,10 +1,21 @@
 import { Router } from "express";
 import { v4 as uuidv4 } from "uuid";
-import { findOne, findAll, insert, update, readStore } from "../lib/store.js";
+import { getDefaultUses, getRoleAbility } from "../lib/roles.js";
+import { findAll, findOne, insert, readStore, update } from "../lib/store.js";
 import { authenticate, type AuthRequest } from "../middlewares/authenticate.js";
-import { getRoleAbility, getDefaultUses } from "../lib/roles.js";
 
 const router = Router();
+
+// Helper function to safely get string params
+function getStringParam(param: string | string[] | undefined, paramName: string): string {
+  if (!param) {
+    throw new Error(`${paramName} is required`);
+  }
+  if (Array.isArray(param)) {
+    throw new Error(`${paramName} must be a single value, got array`);
+  }
+  return param;
+}
 
 interface StoredMatch {
   id: string;
@@ -76,7 +87,8 @@ interface StoredProfile {
 }
 
 router.get("/:matchId", authenticate, (req: AuthRequest, res) => {
-  const match = findOne<StoredMatch>("matches", (m) => m.id === req.params["matchId"]);
+  const matchId = getStringParam(req.params.matchId, 'matchId');
+  const match = findOne<StoredMatch>("matches", (m) => m.id === matchId);
   if (!match) {
     res.status(404).json({ error: "Match not found" });
     return;
@@ -97,7 +109,7 @@ router.get("/:matchId", authenticate, (req: AuthRequest, res) => {
 });
 
 router.get("/:matchId/players", authenticate, (req: AuthRequest, res) => {
-  const matchId = req.params["matchId"]!;
+  const matchId = getStringParam(req.params.matchId, 'matchId');
   const playerRoles = findAll<StoredPlayerRole>("player_roles", (pr) => pr.matchId === matchId);
   const users = readStore<StoredUser>("users");
   const result = playerRoles
@@ -115,7 +127,8 @@ router.get("/:matchId/players", authenticate, (req: AuthRequest, res) => {
 });
 
 router.get("/:matchId/clues", authenticate, (req: AuthRequest, res) => {
-  const clues = findAll<StoredClue>("clues", (c) => c.matchId === req.params["matchId"]);
+  const matchId = getStringParam(req.params.matchId, 'matchId');
+  const clues = findAll<StoredClue>("clues", (c) => c.matchId === matchId);
   const users = readStore<StoredUser>("users");
   const result = clues.map((c) => {
     const creator = c.createdBy ? users.find((u) => u.id === c.createdBy) : null;
@@ -134,7 +147,7 @@ router.get("/:matchId/clues", authenticate, (req: AuthRequest, res) => {
 
 router.post("/:matchId/clues/add", authenticate, (req: AuthRequest, res) => {
   const { clueText, clueType } = req.body as { clueText: string; clueType: string };
-  const matchId = req.params["matchId"]!;
+  const matchId = getStringParam(req.params.matchId, 'matchId');
   const match = findOne<StoredMatch>("matches", (m) => m.id === matchId);
   if (!match || match.status !== "active") {
     res.status(400).json({ error: "Match not active" });
@@ -166,7 +179,7 @@ router.post("/:matchId/clues/add", authenticate, (req: AuthRequest, res) => {
 
 router.post("/:matchId/investigate", authenticate, (req: AuthRequest, res) => {
   const { targetUserId } = req.body as { targetUserId: string };
-  const matchId = req.params["matchId"]!;
+  const matchId = getStringParam(req.params.matchId, 'matchId');
   const match = findOne<StoredMatch>("matches", (m) => m.id === matchId);
   if (!match || match.status !== "active") {
     res.status(400).json({ error: "Match not active" });
@@ -213,7 +226,7 @@ router.post("/:matchId/investigate", authenticate, (req: AuthRequest, res) => {
 
 router.post("/:matchId/guess", authenticate, (req: AuthRequest, res) => {
   const { targetUserId } = req.body as { targetUserId: string };
-  const matchId = req.params["matchId"]!;
+  const matchId = getStringParam(req.params.matchId, 'matchId');
   const match = findOne<StoredMatch>("matches", (m) => m.id === matchId);
   if (!match || match.status !== "active") {
     res.status(400).json({ error: "Match not active" });
@@ -258,7 +271,7 @@ router.post("/:matchId/guess", authenticate, (req: AuthRequest, res) => {
 });
 
 router.get("/:matchId/role", authenticate, (req: AuthRequest, res) => {
-  const matchId = req.params["matchId"]!;
+  const matchId = getStringParam(req.params.matchId, 'matchId');
   const playerRole = findOne<StoredPlayerRole>("player_roles", (pr) => pr.matchId === matchId && pr.userId === req.userId);
   if (!playerRole) {
     res.status(404).json({ error: "Role not found" });
@@ -274,7 +287,7 @@ router.get("/:matchId/role", authenticate, (req: AuthRequest, res) => {
 });
 
 router.get("/:matchId/stats", authenticate, (req: AuthRequest, res) => {
-  const matchId = req.params["matchId"]!;
+  const matchId = getStringParam(req.params.matchId, 'matchId');
   const match = findOne<StoredMatch>("matches", (m) => m.id === matchId);
   if (!match) { res.status(404).json({ error: "Match not found" }); return; }
   const roles = findAll<StoredPlayerRole>("player_roles", (pr) => pr.matchId === matchId);
@@ -302,7 +315,7 @@ router.get("/:matchId/stats", authenticate, (req: AuthRequest, res) => {
 });
 
 router.get("/:matchId/result", (req, res) => {
-  const matchId = req.params["matchId"]!;
+  const matchId = getStringParam(req.params.matchId, 'matchId');
   const match = findOne<StoredMatch>("matches", (m) => m.id === matchId);
   if (!match) {
     res.status(404).json({ error: "Match not found" });

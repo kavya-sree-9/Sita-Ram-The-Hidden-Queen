@@ -1,9 +1,9 @@
-import { useLocation, useParams } from "wouter";
-import { motion } from "framer-motion";
-import { Loader2, Crown, ChevronRight, Swords, Eye, Search, BookOpen, Zap } from "lucide-react";
-import { useGetMatchResult, useGetMatchStats } from "@workspace/api-client-react";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { getGetMatchResultQueryKey, getGetMatchStatsQueryKey, useGetMatchResult, useGetMatchStats } from "@workspace/api-client-react";
+import { motion } from "framer-motion";
+import { BookOpen, ChevronRight, Crown, Eye, Loader2, Search, Swords, Zap } from "lucide-react";
+import { useLocation, useParams } from "wouter";
 
 const BG =
   "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=80";
@@ -29,10 +29,10 @@ export default function Result() {
   const [, setLocation] = useLocation();
 
   const { data: result, isLoading: loadingResult } = useGetMatchResult(matchId!, {
-    query: { enabled: !!matchId },
+    query: { queryKey: getGetMatchResultQueryKey(matchId!), enabled: !!matchId },
   });
   const { data: stats, isLoading: loadingStats } = useGetMatchStats(matchId!, {
-    query: { enabled: !!matchId },
+    query: { queryKey: getGetMatchStatsQueryKey(matchId!), enabled: !!matchId },
   });
 
   if (loadingResult || !result) {
@@ -67,7 +67,7 @@ export default function Result() {
       <motion.div
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
         className="text-center mt-12 mb-10 z-10 px-4"
       >
         <motion.div

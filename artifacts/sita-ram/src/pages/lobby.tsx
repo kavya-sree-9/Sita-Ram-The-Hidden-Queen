@@ -1,15 +1,15 @@
-import { useEffect, useState } from "react";
-import { useLocation, useParams } from "wouter";
-import { Loader2, Users, Crown, ChevronLeft, Send, UserPlus } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useGetRoom, useGetRoomPlayers } from "@workspace/api-client-react";
-import { useSocket } from "@/hooks/use-socket";
-import { useAuth } from "@/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/use-auth";
+import { useSocket } from "@/hooks/use-socket";
 import { useToast } from "@/hooks/use-toast";
+import { getGetRoomPlayersQueryKey, getGetRoomQueryKey, useGetRoom, useGetRoomPlayers } from "@workspace/api-client-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, Crown, Loader2, Send, UserPlus, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useLocation, useParams } from "wouter";
 
 const BG = "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1920&q=80";
 
@@ -26,8 +26,8 @@ export default function Lobby() {
   const [friends, setFriends] = useState<FriendEntry[]>([]);
   const [inviteOpen, setInviteOpen] = useState(false);
 
-  const { data: room, isLoading: isLoadingRoom } = useGetRoom(code!, { query: { enabled: !!code } });
-  const { data: initialPlayers, isLoading: isLoadingPlayers } = useGetRoomPlayers(code!, { query: { enabled: !!code } });
+  const { data: room, isLoading: isLoadingRoom } = useGetRoom(code!, { query: { queryKey: getGetRoomQueryKey(code!), enabled: !!code } });
+  const { data: initialPlayers, isLoading: isLoadingPlayers } = useGetRoomPlayers(code!, { query: { queryKey: getGetRoomPlayersQueryKey(code!), enabled: !!code } });
 
   useEffect(() => {
     if (initialPlayers) setPlayers(initialPlayers);

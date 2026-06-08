@@ -1,21 +1,44 @@
-import { Link } from "wouter";
-import { motion } from "framer-motion";
-import { Swords, Plus, Shield, Settings, Trophy, LogOut, Users } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
+import { motion, type Variants } from "framer-motion";
+import { LogOut, Plus, Settings, Shield, Swords, Trophy, Users } from "lucide-react";
+import { Link } from "wouter";
 
 const BG = "https://images.unsplash.com/photo-1578662996442-48f60103fc96?auto=format&fit=crop&w=1920&q=80";
 
-const container = {
+// const container = {
+//   hidden: { opacity: 0 },
+//   show: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
+// };
+// const item = {
+//   hidden: { opacity: 0, y: 24 },
+//   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+// };
+const container: Variants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
-};
-const item = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.2,
+    },
+  },
 };
 
+const item: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 24,
+  },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.5,
+    },
+  },
+};
 export default function Home() {
   const { user, logout } = useAuth();
 
@@ -66,7 +89,7 @@ export default function Home() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
             className="text-center mb-10"
           >
             <h1 className="text-6xl md:text-7xl font-black font-heading leading-none mb-3"

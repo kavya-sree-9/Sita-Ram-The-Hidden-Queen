@@ -1,20 +1,20 @@
-import { useEffect } from "react";
-import { useLocation, useParams } from "wouter";
+import { Button } from "@/components/ui/button";
+import { getGetMyRoleQueryKey, useGetMyRole } from "@workspace/api-client-react";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
-import { useGetMyRole } from "@workspace/api-client-react";
-import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
+import { useLocation, useParams } from "wouter";
 
 export default function RoleReveal() {
   const { matchId } = useParams();
   const [, setLocation] = useLocation();
 
   const { data: roleData, isLoading } = useGetMyRole(matchId!, {
-    query: { enabled: !!matchId },
+    query: { queryKey: getGetMyRoleQueryKey(matchId!), enabled: !!matchId },
   });
 
   useEffect(() => {
-    if (roleData) {
+    if (!roleData)  return;{
       const timer = setTimeout(() => {
         setLocation(`/game/${matchId}`);
       }, 6000);
